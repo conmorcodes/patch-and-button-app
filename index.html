@@ -54,6 +54,9 @@ dialog{border:0;border-radius:22px;background:var(--linen);color:var(--ink);padd
 dialog::backdrop{background:#2b0818b3}
 dialog h2{font-size:32px;line-height:1.05;margin:0 0 8px}dialog p{margin:0 0 16px}
 dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+dialog ol{text-align:left;margin:0 0 18px;padding-left:1.4em;font-size:19px}dialog li{margin-bottom:10px}
+dialog a.go{display:block;font-weight:700;font-size:19px;color:#fff;background:#2f8490;border-radius:14px;padding:12px 16px;text-decoration:none;box-shadow:0 3px 0 #0005}
+dialog .wide{display:block;width:100%;min-height:58px;font-size:21px;margin-bottom:14px}
 dialog button.main{background:#c22f55;color:#fff}
 #map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
 #map button{padding:0;min-height:48px;border-radius:8px;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;box-shadow:none;font-size:19px}
@@ -179,6 +182,23 @@ function receive(){
  if(ahead){S.done=Math.min(LEVELS,done);start(Math.min(LEVELS,S.done+1))}
  save();
 }
+// Install guide, opened by the #install link (the QR code) and after progress is moved here
+const OLD='https://claude.ai/artifact/S59W3hbmgjtzhCYw41PGVR',INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let guiding=false,offer=null;
+function guide(done){
+ if(INSTALLED)return;guiding=true;
+ const close={d1:()=>{guiding=false;$('dlg').close()}};
+ if(done)return show(`<h2>All done!</h2><p>Close this page, then look for the Patch & Button picture on your home screen or with your other apps. Tap it to play.</p><button id="d1">Close</button>`,close);
+ const ios=/iPhone|iPad/.test(navigator.userAgent);
+ show(`<h2>Put the game on your phone</h2>${S.done?`<p>Your quilt is here, with ${S.done} of ${LEVELS} patches sewn.</p>`
+  :`<p>Played before? Bring your quilt over first. Tap the button, then tap <b>Move my progress</b> at the bottom of that page.</p><p><a class="go" href="${OLD}">Bring my quilt over</a></p>`}
+ ${offer?`<p>${S.done?'Now tap':'Then, or if you are new, tap'} the button below and choose <b>Install</b>.</p><button class="main wide" id="d2">Install the game</button>`
+  :ios?'<ol><li>Tap the <b>Share</b> button in Safari.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
+  :'<ol><li>Tap the <b>three dots</b> at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b>.</li></ol>'}
+ <button id="d1">Not now</button>`,{...close,...(offer?{d2:install}:{})});
+}
+async function install(){if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt();if(guiding&&(await o.userChoice).outcome!='accepted')guide()}
+function arrive(){const h=location.hash;if(h.startsWith('#move-')){receive();return true}if(h=='#install'){history.replaceState(null,'',location.pathname);return true}}
 function home(){
  $('dlg').close();view(false);
  const q=kind(S.g)=='q'?S.g:S.hold.q,n=!q?Math.min(LEVELS,S.done+1):q.goal.every((x,i)=>q.got[i]>=x)?Math.min(LEVELS,q.level+1):q.level,t=totals(),row=10-S.done%10;
@@ -312,16 +332,16 @@ $('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').
 const boot=d=>{
  if(d?.S?.g){S=d.S;undo=d.undo||[]}
  upgrade();if(!S.g)start(Math.min(LEVELS,S.done+1));
- receive();
+ const invited=ATAPP&&arrive();
  if(d?.playing){view(true);draw();check()}else home();
+ if(invited)guide();
 };
 window.claude?.hot?.snapshot?.(()=>({S,undo,playing}));
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#move-')){receive();home()}});
-// Chrome on Android offers installing; show it as a button on the home page
-let offer=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false});
-addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true});
-$('install').onclick=async()=>{if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt()};
+addEventListener('hashchange',()=>{if(ATAPP&&arrive()){home();guide()}});
+// Chrome on Android offers installing; show it as a button on the home page and in the guide
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false;if(guiding)guide()});
+addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true;guide(true)});
+$('install').onclick=install;
 // Offline play, where the site allows it (not inside claude.ai)
 if(!window.claude&&'serviceWorker'in navigator&&self==top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

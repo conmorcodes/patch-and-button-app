@@ -54,9 +54,6 @@ dialog{border:0;border-radius:22px;background:var(--linen);color:var(--ink);padd
 dialog::backdrop{background:#2b0818b3}
 dialog h2{font-size:32px;line-height:1.05;margin:0 0 8px}dialog p{margin:0 0 16px}
 dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
-dialog ol{text-align:left;margin:0 0 18px;padding-left:1.4em;font-size:19px}dialog li{margin-bottom:10px}
-dialog a.go{display:block;font-weight:700;font-size:19px;color:#fff;background:#2f8490;border-radius:14px;padding:12px 16px;text-decoration:none;box-shadow:0 3px 0 #0005}
-dialog .wide{display:block;width:100%;min-height:58px;font-size:21px;margin-bottom:14px}
 dialog button.main{background:#c22f55;color:#fff}
 #map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
 #map button{padding:0;min-height:48px;border-radius:8px;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;box-shadow:none;font-size:19px}
@@ -83,7 +80,7 @@ dialog button.main{background:#c22f55;color:#fff}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px);margin:0}
 #stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:15px;line-height:1.2}#stats dd{margin:0;font-size:32px;line-height:1.1;font-weight:800;color:var(--sun)}
 #home .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,480px)}
-#home .row button{flex:1 1 auto;padding:4px 8px}#home #install{flex:1 0 100%}#moveLink{color:var(--sun);font-weight:700;padding:10px}#home #play{flex:1 0 100%;min-height:60px;font-size:23px;background:var(--sun)}
+#home .row button{flex:1 1 auto;padding:4px 8px}#home #play{flex:1 0 100%;min-height:60px;font-size:23px;background:var(--sun)}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
 </style></head><body>
 <section id="home">
@@ -92,8 +89,7 @@ dialog button.main{background:#c22f55;color:#fff}
 <div id="big" class="quilt" role="img"></div>
 <p id="prog"></p>
 <dl id="stats"></dl>
-<div class="row"><button id="play">Play</button><button id="endless">Endless</button><button id="all">All levels</button><button id="install" hidden>Install the app</button></div>
-<a id="moveLink" hidden target="_blank" rel="noopener">Move my progress to the new app</a>
+<div class="row"><button id="play">Play</button><button id="endless">Endless</button><button id="all">All levels</button></div>
 </section>
 <main hidden>
 <header><h1 id="title">Patch and Button</h1><button id="menu">Menu</button></header>
@@ -204,35 +200,6 @@ function block(Q,i,cls){
 const sewn=q=>Math.max(0,Math.min(PER,S.done-q*PER)),quiltOf=n=>Math.floor((Math.max(1,Math.min(LEVELS,n))-1)/PER);
 const quiltHTML=(q,all)=>Array.from({length:PER},(_,i)=>{const n=q*PER+i;return block(QUILTS[q],i,all||n<S.done?'':n==S.done?'todo next':'todo')}).join('');
 const edges=q=>QUILTS[q].edge.map((c,i)=>`--e${i+1}:${c}`).join(';');
-// Progress moves between addresses as five plain numbers in the link: levels, best score, days, buttons, lines
-const APP='https://conmorcodes.github.io/patch-and-button-app/',ATAPP=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-function receive(){
- const m=/^#move-(\d{1,3})-(\d{1,7})-(\d{1,5})-(\d{1,7})-(\d{1,7})$/.exec(location.hash);if(!m||!ATAPP)return;
- history.replaceState(null,'',location.pathname);
- const[done,best,days,btn,clr]=m.slice(1).map(Number),t=totals(),ahead=Math.min(LEVELS,done)>S.done;
- // Keep the higher number each time, so opening the link twice or late never loses anything
- S.best=Math.max(S.best,best);S.tot.btn+=Math.max(0,btn-t.btn);S.tot.clr+=Math.max(0,clr-t.clr);
- if(days>S.days){S.days=days;S.last=new Date().toDateString()}
- if(ahead){S.done=Math.min(LEVELS,done);start(Math.min(LEVELS,S.done+1))}
- save();
-}
-// Install guide, opened by the #install link (the QR code) and after progress is moved here
-const OLD='https://claude.ai/artifact/S59W3hbmgjtzhCYw41PGVR',INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-let guiding=false,offer=null;
-function guide(done){
- if(INSTALLED)return;guiding=true;
- const close={d1:()=>{guiding=false;$('dlg').close()}};
- if(done)return show(`<h2>All done!</h2><p>Close this page, then look for the Patch & Button picture on your home screen or with your other apps. Tap it to play.</p><button id="d1">Close</button>`,close);
- const ios=/iPhone|iPad/.test(navigator.userAgent);
- show(`<h2>Put the game on your phone</h2>${S.done?`<p>Your quilt is here, with ${S.done} patch${S.done==1?'':'es'} sewn.</p>`
-  :`<p>Played before? Bring your quilt over first. Tap the button, then tap <b>Move my progress</b> at the bottom of that page.</p><p><a class="go" href="${OLD}">Bring my quilt over</a></p>`}
- ${offer?`<p>${S.done?'Now tap':'Then, or if you are new, tap'} the button below and choose <b>Install</b>.</p><button class="main wide" id="d2">Install the game</button>`
-  :ios?'<ol><li>Tap the <b>Share</b> button in Safari.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
-  :'<ol><li>Tap the <b>three dots</b> at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b>.</li></ol>'}
- <button id="d1">Not now</button>`,{...close,...(offer?{d2:install}:{})});
-}
-async function install(){if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt();if(guiding&&(await o.userChoice).outcome!='accepted')guide()}
-function arrive(){const h=location.hash;if(h.startsWith('#move-')){receive();return true}if(h=='#install'){history.replaceState(null,'',location.pathname);return true}}
 let shown=0;
 function drawQuilt(){
  const q=shown,n=sewn(q),row=10-n%10,open=S.done>=q*PER;
@@ -248,7 +215,6 @@ function home(at){
  shown=typeof at=='number'?at:quiltOf(S.done+1);drawQuilt();
  $('stats').innerHTML=[['Buttons',t.btn],['Lines cleared',t.clr],['Days played',S.days]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}</dd></div>`).join('');
  $('play').textContent='Play level '+n;
- $('moveLink').hidden=ATAPP;$('moveLink').href=APP+'#move-'+[S.done,S.best,S.days,t.btn,t.clr].join('-');
 }
 function start(level){
  const nk=kind({level});
@@ -379,16 +345,9 @@ $('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').
 const boot=d=>{
  if(d?.S?.g){S=d.S;undo=d.undo||[]}
  upgrade();if(!S.g)start(Math.min(LEVELS,S.done+1));
- const invited=ATAPP&&arrive();
  if(d?.playing){view(true);draw();check()}else home();
- if(invited)guide();
 };
 window.claude?.hot?.snapshot?.(()=>({S,undo,playing}));
-addEventListener('hashchange',()=>{if(ATAPP&&arrive()){home();guide()}});
-// Chrome on Android offers installing; show it as a button on the home page and in the guide
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false;if(guiding)guide()});
-addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true;guide(true)});
-$('install').onclick=install;
 // Offline play, where the site allows it (not inside claude.ai)
 if(!window.claude&&'serviceWorker'in navigator&&self==top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

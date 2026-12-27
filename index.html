@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Patch and Button</title>
-<meta name="claude:search" content="A relaxing block-fitting puzzle game with a quilting theme. Drag fabric patches onto a 9 by 9 quilt, fill rows, columns or squares to clear them, and collect buttons across 60 levels or an endless mode. A home page shows a big quilt that fills in as levels are finished, with play totals. Berry red background, linen board, patterned cloth pieces. A casual block puzzle with no ads.">
+<meta name="claude:search" content="A relaxing block-fitting puzzle game with a quilting theme. Drag fabric patches onto a 9 by 9 quilt, fill rows, columns or squares to clear them, and collect buttons across 300 levels or an endless mode. A home page shows five picture quilts that fill in as levels are finished, with play totals. Berry red background, linen board, patterned cloth pieces. A casual block puzzle with no ads.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Patch & Button"><meta name="theme-color" content="#6b1b3f">
@@ -63,17 +63,23 @@ dialog button.main{background:#c22f55;color:#fff}
 #map button:disabled{background:#e6d0b8;color:#6f5548;text-shadow:none;opacity:1}
 #map .now{outline:3px solid var(--ink)}
 [hidden]{display:none!important}
-#home{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2dvh,16px);text-align:center;--w:min(100vw - 72px,480px,(100dvh - 424px)*1.667);
+#home{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2dvh,16px);text-align:center;--w:min(100vw - 72px,480px,(100dvh - 482px)*1.667);
  padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 #home::before,#home::after{content:"";flex:1 0 0}
 #home h1{font-size:clamp(36px,11vw,50px)}#home p{margin:0;font-size:19px}
-#big{--c:calc(max(var(--w),250px)/10);position:relative;isolation:isolate;width:calc(var(--c)*10);height:calc(var(--c)*6);flex:none;margin:20px}
-#big::before{content:"";position:absolute;z-index:-1;inset:-16px;border-radius:12px;border:4px solid #ffdbe1;box-shadow:0 10px 0 #0004;
- background:repeating-linear-gradient(45deg,#c93a5e 0 11px,#fdf1e1 11px 15px,#2f8490 15px 26px,#fdf1e1 26px 30px,#eab044 30px 41px,#fdf1e1 41px 45px)}
-#big::after{content:"";position:absolute;z-index:-1;inset:0;background:#fdf1e1}
-#big svg{position:absolute;width:var(--c);height:var(--c);display:block}
-#big .todo{filter:grayscale(1);opacity:.5}
-#big .next{outline:3px solid var(--sun);outline-offset:-1px;box-shadow:0 0 0 5px #6b1b3f;filter:none;opacity:1;z-index:1;border-radius:2px}
+.quilt{position:relative;isolation:isolate;width:calc(var(--c)*10);height:calc(var(--c)*6);flex:none;margin:20px auto}
+#big{--c:calc(max(var(--w),250px)/10);margin:20px}
+#dlg .quilt{--c:calc((min(440px,100vw - 28px) - 84px)/10);margin:26px auto 30px}
+.quilt::before{content:"";position:absolute;z-index:-1;inset:-16px;border-radius:12px;border:4px solid #ffdbe1;box-shadow:0 10px 0 #0004;
+ background:repeating-linear-gradient(45deg,var(--e1) 0 11px,#fdf1e1 11px 15px,var(--e2) 15px 26px,#fdf1e1 26px 30px,var(--e3) 30px 41px,#fdf1e1 41px 45px)}
+.quilt::after{content:"";position:absolute;z-index:-1;inset:0;background:#fdf1e1}
+.quilt svg{position:absolute;width:var(--c);height:var(--c);display:block}
+.quilt .flip{transform:scaleX(-1)}
+.quilt .todo{filter:grayscale(1);opacity:.5}
+.quilt .next{outline:3px solid var(--sun);outline-offset:-1px;box-shadow:0 0 0 5px #6b1b3f;filter:none;opacity:1;z-index:1;border-radius:2px}
+#pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,480px)}
+#pick b{font-size:21px;line-height:1.1}#pick small{display:block;font-size:15px;font-weight:500}
+#pick button{width:48px;padding:0;font-size:26px;flex:none}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px);margin:0}
 #stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:15px;line-height:1.2}#stats dd{margin:0;font-size:32px;line-height:1.1;font-weight:800;color:var(--sun)}
 #home .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,480px)}
@@ -82,10 +88,11 @@ dialog button.main{background:#c22f55;color:#fff}
 </style></head><body>
 <section id="home">
 <h1>Patch and Button</h1>
-<div id="big" role="img"></div>
+<div id="pick"><button id="prev" aria-label="Previous quilt">&#8249;</button><b id="qname"></b><button id="nextq" aria-label="Next quilt">&#8250;</button></div>
+<div id="big" class="quilt" role="img"></div>
 <p id="prog"></p>
 <dl id="stats"></dl>
-<div class="row"><button id="play">Play</button><button id="endless">Endless</button><button id="all">All quilts</button><button id="install" hidden>Install the app</button></div>
+<div class="row"><button id="play">Play</button><button id="endless">Endless</button><button id="all">All levels</button><button id="install" hidden>Install the app</button></div>
 <a id="moveLink" hidden target="_blank" rel="noopener">Move my progress to the new app</a>
 </section>
 <main hidden>
@@ -98,7 +105,7 @@ dialog button.main{background:#c22f55;color:#fff}
 <dialog id="dlg"></dialog>
 <script>
 {
-const $=i=>document.getElementById(i),N=9,KEY='patchbutton1',LEVELS=60,SWAPS=3;
+const $=i=>document.getElementById(i),N=9,KEY='patchbutton1',PER=60,LEVELS=300,SWAPS=3;
 const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],
 [[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
 [[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[0,2],[1,0],[1,1],[1,2]]];
@@ -114,9 +121,11 @@ const fitsAny=(b,cells)=>b.some((_,i)=>fits(b,cells,Math.floor(i/9),i%9));
 const full=b=>GROUPS.filter(g=>g.every(i=>b[i]));
 // Cell value = cloth colour (1-6) + 10 * button colour (0-3)
 function levelStart(n){
- const R=seeded(n*7919),b=Array(81).fill(0),kinds=n<4?1:n<16?2:3,goal=[0,0,0];
- for(let k=0;k<kinds;k++)goal[(k+n)%3]=Math.min(12,3+Math.floor(n/8)+Math.floor(R()*3));
- const pairs=Math.min(12,2+Math.floor(n/5)),mode=n%3;
+ // Levels 1-60 climb steadily. Each later quilt starts gentler, then climbs back to the top difficulty.
+ const q=Math.floor((n-1)/PER),e=q?Math.min(60,14+q*5+Math.floor(((n-1)%PER)*.7)):n;
+ const R=seeded(n*7919),b=Array(81).fill(0),kinds=e<4?1:e<16?2:3,goal=[0,0,0];
+ for(let k=0;k<kinds;k++)goal[(k+n)%3]=Math.min(12,3+Math.floor(e/8)+Math.floor(R()*3));
+ const pairs=Math.min(12,2+Math.floor(e/5)),mode=n%3;
  for(let k=0;k<pairs;k++){
   const r=Math.floor(R()*9),c=Math.floor(R()*9),col=1+Math.floor(R()*6),kind=[0,1,2].filter(i=>goal[i]);
   const spots=[[r,c],mode==0?[r,8-c]:mode==1?[8-r,c]:[8-r,8-c]];
@@ -155,7 +164,7 @@ function resume(k){
  if(won())return start(Math.min(LEVELS,S.g.level+1));
  $('dlg').close();view(true);draw();check();
 }
-// The big quilt: six traditional block patterns, mirrored left-right and top-bottom
+// The big quilts: traditional block patterns, then picture blocks, mirrored left-right and top-bottom
 const poly=(c,...a)=>a.map(p=>`<path fill="${c}" d="M${p}z"/>`).join('');
 const BLOCKS=[
  (a,b)=>poly(a,'0 0h30v30','60 0v30h-30','60 60h-30v-30','0 60v-30h30')+poly(b,'0 0v30h30','30 0h30l-30 30','60 30v30l-30-30','30 60h-30l30-30'),
@@ -164,16 +173,41 @@ const BLOCKS=[
  (a,b)=>`<path fill="${a}" d="M30 52C8 37 7 25 9 19c4-10 17-10 21 0c4-10 17-10 21 0c2 6 1 18-21 33z"/><path fill="none" stroke="${b}" stroke-width="2" stroke-dasharray="4 3" d="M30 44C15 33 14 26 15 22c3-6 11-5 15 4c4-9 12-10 15-4c1 4 0 11-15 22z"/>`,
  (a,b)=>poly(a,'30 0l30 30l-30 30l-30-30')+poly(b,'15 15h30v30h-30')+poly('#fdf1e1','30 15l15 15l-15 15l-15-15')+poly(a,'22.5 22.5h15v15h-15'),
  (a,b)=>poly(a,'0 20l30-20l30 20','0 60l30-20l30 20')+poly(b,'0 40l30-20l30 20'),
+ // 6 boat, 7 waves, 8 fish, 9 lighthouse
+ (a,b)=>poly(b,'9 41h42l-8 12h-26z')+poly(a,'28 7v30h-19','32 13v24h16'),
+ (a,b)=>[15,30,45].map((y,i)=>`<path fill="none" stroke="${i%2?b:a}" stroke-width="6" stroke-linecap="round" d="M7 ${y+3}q6-10 11.5 0t11.5 0t11.5 0t11.5 0"/>`).join(''),
+ (a,b)=>`<path fill="${b}" d="M41 30l13-12v24z"/><ellipse cx="27" cy="30" rx="20" ry="13" fill="${a}"/><path fill="none" stroke="${b}" stroke-width="3" d="M27 19q7 11 0 22"/><circle cx="16" cy="27" r="2.6" fill="#fff"/>`,
+ (a,b)=>poly(a,'24 20h12l5 34h-22')+poly('#fff','22.6 30h14.8l1.2 8h-17.2')+poly(b,'20 16l10-9l10 9')+`<path fill="#f0b84a" d="M25 16h10v5h-10z"/>`,
+ // a leaf, b apple, c pine, d house
+ (a,b)=>`<path fill="${a}" d="M30 6C52 18 50 40 30 52C10 40 8 18 30 6z"/><path fill="none" stroke="${b}" stroke-width="2.5" stroke-linecap="round" d="M30 16v40M30 30l9-7M30 30l-9-7M30 41l9-7M30 41l-9-7"/>`,
+ (a,b)=>`<path fill="${a}" d="M30 20c-8-6-21-2-21 13c0 13 10 23 21 18c11 5 21-5 21-18c0-15-13-19-21-13z"/><path fill="none" stroke="#6b4226" stroke-width="3" stroke-linecap="round" d="M30 20q0-7 3-12"/><path fill="${b}" d="M33 14q8-9 15-4q-6 8-15 4z"/>`,
+ (a,b)=>poly('#7a5236','26 46h8v9h-8')+poly(a,'30 5l13 17h-26','30 16l17 18h-34','30 28l20 20h-40')+[[30,14],[23,29],[37,31],[21,43],[33,43]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${b}"/>`).join(''),
+ (a,b)=>poly(b,'13 28h34v25h-34')+poly(a,'30 7l24 22h-48')+`<path fill="#fff3cf" d="M18 34h9v9h-9zM33 34h9v19h-9z"/>`,
+ // e snowflake, f moon, g star, h acorn
+ (a,b)=>[0,60,120].map(d=>`<path fill="none" stroke="${a}" stroke-width="3.5" stroke-linecap="round" d="M30 6v48M24 10l6 6l6-6M24 50l6-6l6 6" transform="rotate(${d} 30 30)"/>`).join('')+`<circle cx="30" cy="30" r="5" fill="${b}"/>`,
+ (a,b)=>`<path fill="${a}" d="M37 7a24 24 0 1 0 15 34a20 20 0 0 1-15-34z"/><circle cx="46" cy="20" r="3.4" fill="${b}"/>`,
+ (a,b)=>poly(a,'30 5l7 17l18 1.500l-14 12l4.500 18l-15.500-10l-15.500 10l4.500-18l-14-12l18-1.500')+`<circle cx="30" cy="31" r="5" fill="${b}"/>`,
+ (a,b)=>`<path fill="${b}" d="M15 28h30q0 18-15 27q-15-9-15-27z"/><path fill="${a}" d="M10 29q2-16 20-16t20 16z"/><path stroke="${a}" stroke-width="4" stroke-linecap="round" d="M30 13v-6"/>`,
 ];
-const PLAN=['140513','352041','214350'],INKS=['#c93a5e','#2f8490','#eab044','#7a5299','#ee8f86','#7d9f5b'];
-function block(i,cls){
- const r=Math.floor(i/10),c=i%10,y=Math.min(r,5-r),x=Math.min(c,9-c),t=+PLAN[y][x],k=(x+y*2)%6;
- return`<svg class="${cls}" viewBox="0 0 60 60" style="left:calc(var(--c)*${c});top:calc(var(--c)*${r})"><path fill="${(r+c)%2?'#fbdcd8':'#fff6e8'}" d="M0 0h60v60h-60z"/>${BLOCKS[t](INKS[k],INKS[(k+2)%6])}<path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 3" d="M3 3h54v54h-54z"/><path fill="none" stroke="#4d0f2b" stroke-opacity=".22" stroke-width="1.5" d="M0 0h60v60h-60z"/></svg>`;
+// plan: a block for each square of the top-left corner, in base 36. New quilts can only be added at the end.
+const QUILTS=[
+ {name:'Garden Sampler',plan:['140513','352041','214350'],inks:['#c93a5e','#2f8490','#eab044','#7a5299','#ee8f86','#7d9f5b'],bg:['#fff6e8','#fbdcd8'],edge:['#c93a5e','#2f8490','#eab044']},
+ {name:'Harbor Morning',plan:['16749','78167','96846'],inks:['#1f5f8b','#d9534a','#2c9a96','#e8a838','#4d8fc4','#274a75'],bg:['#fdf8ea','#d9edf4'],edge:['#1f5f8b','#d9534a','#6fb7d6']},
+ {name:'Autumn Orchard',plan:['5ab1h','ahb4a','b4ah5'],inks:['#b5472f','#7d8f3c','#dc8b2a','#8c3b4f','#c9622f','#5f6b34'],bg:['#fdf3dd','#f6dfb8'],edge:['#b5472f','#dc8b2a','#7d8f3c']},
+ {name:'Winter Village',plan:['e1cde','cde3c','dce1d'],inks:['#b8323f','#2f6f62','#4c7fae','#c99a3c','#3e5a7e','#4a8c74'],bg:['#f8fbff','#d8e6f3'],edge:['#b8323f','#2f6f62','#8fb3cf']},
+ {name:'Midnight Stars',plan:['g5f1g','2ge4f','f1g2e'],inks:['#f6cf6b','#f2a7b5','#9fd0e8','#c5a6ea','#fff0c9','#8fd3b6'],bg:['#1f2a52','#2d3b72'],edge:['#2d3b72','#c5a6ea','#f6cf6b']},
+];
+function block(Q,i,cls){
+ const r=Math.floor(i/10),c=i%10,y=Math.min(r,5-r),x=Math.min(c,9-c),t=parseInt(Q.plan[y][x],36),k=(x+y*2)%6;
+ return`<svg class="${cls} ${t>5&&c>4?'flip':''}" viewBox="0 0 60 60" style="left:calc(var(--c)*${c});top:calc(var(--c)*${r})"><path fill="${Q.bg[(r+c)%2]}" d="M0 0h60v60h-60z"/>${BLOCKS[t](Q.inks[k],Q.inks[(k+2)%6])}<path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 3" d="M3 3h54v54h-54z"/><path fill="none" stroke="#4d0f2b" stroke-opacity=".22" stroke-width="1.5" d="M0 0h60v60h-60z"/></svg>`;
 }
+const sewn=q=>Math.max(0,Math.min(PER,S.done-q*PER)),quiltOf=n=>Math.floor((Math.max(1,Math.min(LEVELS,n))-1)/PER);
+const quiltHTML=(q,all)=>Array.from({length:PER},(_,i)=>{const n=q*PER+i;return block(QUILTS[q],i,all||n<S.done?'':n==S.done?'todo next':'todo')}).join('');
+const edges=q=>QUILTS[q].edge.map((c,i)=>`--e${i+1}:${c}`).join(';');
 // Progress moves between addresses as five plain numbers in the link: levels, best score, days, buttons, lines
 const APP='https://conmorcodes.github.io/patch-and-button-app/',ATAPP=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 function receive(){
- const m=/^#move-(\d{1,2})-(\d{1,7})-(\d{1,5})-(\d{1,7})-(\d{1,7})$/.exec(location.hash);if(!m||!ATAPP)return;
+ const m=/^#move-(\d{1,3})-(\d{1,7})-(\d{1,5})-(\d{1,7})-(\d{1,7})$/.exec(location.hash);if(!m||!ATAPP)return;
  history.replaceState(null,'',location.pathname);
  const[done,best,days,btn,clr]=m.slice(1).map(Number),t=totals(),ahead=Math.min(LEVELS,done)>S.done;
  // Keep the higher number each time, so opening the link twice or late never loses anything
@@ -190,7 +224,7 @@ function guide(done){
  const close={d1:()=>{guiding=false;$('dlg').close()}};
  if(done)return show(`<h2>All done!</h2><p>Close this page, then look for the Patch & Button picture on your home screen or with your other apps. Tap it to play.</p><button id="d1">Close</button>`,close);
  const ios=/iPhone|iPad/.test(navigator.userAgent);
- show(`<h2>Put the game on your phone</h2>${S.done?`<p>Your quilt is here, with ${S.done} of ${LEVELS} patches sewn.</p>`
+ show(`<h2>Put the game on your phone</h2>${S.done?`<p>Your quilt is here, with ${S.done} patch${S.done==1?'':'es'} sewn.</p>`
   :`<p>Played before? Bring your quilt over first. Tap the button, then tap <b>Move my progress</b> at the bottom of that page.</p><p><a class="go" href="${OLD}">Bring my quilt over</a></p>`}
  ${offer?`<p>${S.done?'Now tap':'Then, or if you are new, tap'} the button below and choose <b>Install</b>.</p><button class="main wide" id="d2">Install the game</button>`
   :ios?'<ol><li>Tap the <b>Share</b> button in Safari.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
@@ -199,14 +233,21 @@ function guide(done){
 }
 async function install(){if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt();if(guiding&&(await o.userChoice).outcome!='accepted')guide()}
 function arrive(){const h=location.hash;if(h.startsWith('#move-')){receive();return true}if(h=='#install'){history.replaceState(null,'',location.pathname);return true}}
-function home(){
+let shown=0;
+function drawQuilt(){
+ const q=shown,n=sewn(q),row=10-n%10,open=S.done>=q*PER;
+ $('big').style.cssText=edges(q);$('big').innerHTML=quiltHTML(q);
+ $('big').setAttribute('aria-label',`${QUILTS[q].name}, ${n} of ${PER} patches sewn`);
+ $('qname').innerHTML=`${QUILTS[q].name}<small>Quilt ${q+1} of ${QUILTS.length}</small>`;
+ $('prev').disabled=!q;$('nextq').disabled=q==QUILTS.length-1;
+ $('prog').textContent=!open?`Finish ${QUILTS[q-1].name} to start this one`:n==PER?'All 60 patches sewn. This quilt is finished!':n?`${n} of ${PER} sewn, ${row} more to fill the row`:'Each level you finish colors in a patch';
+}
+function home(at){
  $('dlg').close();view(false);
- const q=kind(S.g)=='q'?S.g:S.hold.q,n=!q?Math.min(LEVELS,S.done+1):q.goal.every((x,i)=>q.got[i]>=x)?Math.min(LEVELS,q.level+1):q.level,t=totals(),row=10-S.done%10;
- $('big').innerHTML=Array.from({length:LEVELS},(_,i)=>block(i,i<S.done?'':i==S.done?'todo next':'todo')).join('');
- $('big').setAttribute('aria-label',`${S.done} of ${LEVELS} patches sewn`);
- $('prog').textContent=S.done>=LEVELS?'All 60 quilts finished. The big quilt is complete!':S.done?`${S.done} of ${LEVELS} sewn, ${row} more to fill the row`:'Each level you finish colors in a patch';
+ const q=kind(S.g)=='q'?S.g:S.hold.q,n=!q?Math.min(LEVELS,S.done+1):q.goal.every((x,i)=>q.got[i]>=x)?Math.min(LEVELS,q.level+1):q.level,t=totals();
+ shown=typeof at=='number'?at:quiltOf(S.done+1);drawQuilt();
  $('stats').innerHTML=[['Buttons',t.btn],['Lines cleared',t.clr],['Days played',S.days]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}</dd></div>`).join('');
- $('play').textContent='Play quilt '+n;
+ $('play').textContent='Play level '+n;
  $('moveLink').hidden=ATAPP;$('moveLink').href=APP+'#move-'+[S.done,S.best,S.days,t.btn,t.clr].join('-');
 }
 function start(level){
@@ -224,7 +265,7 @@ const GRID=Array.from({length:81},(_,i)=>`<i class="cell ${(Math.floor(i/27)+Mat
 function drawBoard(){$('cells').innerHTML=GRID+S.g.b.map((v,i)=>v?cellHTML(v,Math.floor(i/9),i%9):'').join('')}
 function draw(){
  const g=S.g;drawBoard();
- $('title').textContent=g.level?'Quilt '+g.level:'Endless quilt';
+ $('title').textContent=g.level?'Level '+g.level:'Endless quilt';
  $('goals').innerHTML=g.level?g.goal.map((n,i)=>n?`<span class="goal"><b class="btn b${i+1}"></b>${g.got[i]>=n?'Done':n-g.got[i]+' left'}</span>`:'').join('')
   :`<span class="goal" style="padding-left:15px">Score ${g.score}</span><span class="goal" style="padding-left:15px">Best ${S.best}</span>`;
  $('tray').innerHTML=g.tray.map((p,i)=>`<div class="slot ${p&&!fitsAny(g.b,p.cells)?'no':''}" data-i="${i}">${p?shapeHTML(p):''}</div>`).join('');
@@ -256,15 +297,20 @@ function check(){
 }
 function show(html,acts){const d=$('dlg');d.innerHTML=html;for(const id in acts)$(id).onclick=acts[id];if(!d.open)d.showModal()}
 function finish(){
- const n=S.g.level,last=n>=LEVELS;tone(523,659,784,1047,1319);
- show(`<h2>Quilt ${n} finished</h2><p>${last?'That was the last one. Every quilt is done!':`You sewed ${S.done} of ${LEVELS} patches into the big quilt.`}</p><div class="row"><button class="main" id="d1">${last?'Play endless':'Next quilt'}</button><button id="d2">See my quilt</button></div>`,{d1:()=>last?resume('e'):start(n+1),d2:home});
+ const n=S.g.level,last=n>=LEVELS,q=quiltOf(n),k=sewn(q),close={d1:()=>last?resume('e'):start(n+1),d2:()=>home(q)};
+ if(n%PER==0&&S.done==n){
+  tone(523,659,784,1047,784,1047,1319,1568);
+  return show(`<h2>${QUILTS[q].name} is finished!</h2><p>You sewed all 60 patches.</p><div class="quilt" style="${edges(q)}">${quiltHTML(q,true)}</div><p>${last?`That was the last quilt. All ${QUILTS.length} are done!`:`Next up: <b>${QUILTS[q+1].name}</b>`}</p><div class="row"><button class="main" id="d1">${last?'Play endless':'Start the next quilt'}</button><button id="d2">See my quilt</button></div>`,close);
+ }
+ tone(523,659,784,1047,1319);
+ show(`<h2>Level ${n} finished</h2><p>You sewed ${k} of ${PER} patches into ${QUILTS[q].name}.</p><div class="row"><button class="main" id="d1">${last?'Play endless':'Next level'}</button><button id="d2">See my quilt</button></div>`,close);
 }
 // No patch fits: the level is lost unless a swap is left
 function stuck(){
  const e=!S.g.level,n=swapsLeft(),left=sum(S.g.goal.map((x,i)=>Math.max(0,x-S.g.got[i])));
  undo=[];draw();if(!n)tone(392,330,262);
  const again=`<button ${n?'':'class="main"'} id="d1">${e?'Play again':'Try again'}</button>`;
- show(`<h2>${n?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Quilt ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
+ show(`<h2>${n?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Level ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
  <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${again}<button id="d3">Home</button></div>`,
  {d1:()=>start(S.g.level),d3:home,...(n?{d2:()=>{$('dlg').close();swap()}}:{})});
 }
@@ -272,13 +318,14 @@ function stuck(){
 function swap(){if(busy||drag||!swapsLeft())return;S.g.swaps=swapsLeft()-1;undo=[];deal();save();draw()}
 function back(){if(busy||drag||!undo.length)return;S.g=JSON.parse(undo.pop());save();draw();if(!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells)))stuck()}
 function menu(){
- show(`<h2>Paused</h2><p>Drag patches onto the quilt. Fill a row, a column or a big square to clear it and collect its buttons. If no patch fits and you have no swaps left, the quilt starts over.</p>
+ show(`<h2>Paused</h2><p>Drag patches onto the quilt. Fill a row, a column or a big square to clear it and collect its buttons. If no patch fits and you have no swaps left, the level starts over.</p>
  <div class="row"><button class="main" id="d1">Keep playing</button><button id="d2">Home</button><button id="d3">Restart</button><button id="d4">Sound: ${S.sound?'on':'off'}</button></div>`,
  {d1:()=>resume(kind(S.g)),d2:home,d3:()=>start(S.g.level),d4:()=>{S.sound=!S.sound;save();$('d4').textContent='Sound: '+(S.sound?'on':'off')}});
 }
 function pick(){
- show(`<h2>All quilts</h2><p>Play any finished quilt again.</p>
- <div id="map">${Array.from({length:LEVELS},(_,i)=>`<button data-l="${i+1}" class="${i<S.done?'c'+(1+(i+Math.floor(i/6))%6):i==S.done?'main':''}" ${i>S.done?'disabled':''} aria-label="Quilt ${i+1}">${i+1}</button>`).join('')}</div>
+ const q=shown,first=q*PER;
+ show(`<h2>${QUILTS[q].name}</h2><p>${S.done>first?'Play any finished level again.':S.done==first?'Start with the first level.':`Finish ${QUILTS[q-1].name} to open these.`}</p>
+ <div id="map">${Array.from({length:PER},(_,j)=>{const i=first+j;return`<button data-l="${i+1}" class="${i<S.done?'c'+(1+(j+Math.floor(j/6))%6):i==S.done?'main':''}" ${i>S.done?'disabled':''} aria-label="Level ${i+1}">${i+1}</button>`}).join('')}</div>
  <button id="d1">Close</button>`,{d1:()=>$('dlg').close()});
  $('map').onclick=e=>{const l=+e.target.dataset.l;if(l)S.g.level==l&&!won()?resume('q'):start(l)};
 }
@@ -328,7 +375,7 @@ for(const t of['touchstart','touchmove'])document.querySelector('main').addEvent
 addEventListener('contextmenu',e=>e.preventDefault());
 $('undo').onclick=back;$('fresh').onclick=swap;$('menu').onclick=()=>{if(!busy&&!drag)menu()};
 $('dlg').addEventListener('cancel',e=>{if(playing&&(won()||!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells))))e.preventDefault()});
-$('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').onclick=pick;
+$('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').onclick=pick;$('prev').onclick=()=>{shown--;drawQuilt()};$('nextq').onclick=()=>{shown++;drawQuilt()};
 const boot=d=>{
  if(d?.S?.g){S=d.S;undo=d.undo||[]}
  upgrade();if(!S.g)start(Math.min(LEVELS,S.done+1));

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Patch and Button</title>
+<meta name="claude:search" content="A relaxing block-fitting puzzle game with a quilting theme. Drag fabric patches onto a 9 by 9 quilt, fill rows, columns or squares to clear them, and collect buttons across 60 levels or an endless mode. A home page shows a big quilt that fills in as levels are finished, with play totals. Berry red background, linen board, patterned cloth pieces. A casual block puzzle with no ads.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Patch & Button"><meta name="theme-color" content="#6b1b3f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#6b1b3f;--deep:#4d0f2b;--linen:#fbeedd;--ink:#3d1226;--pink:#ffc2cf;--sun:#ffd05c;
+ --s:min(100vw - 28px,540px,100dvh - 318px);--c:calc(var(--s)/9)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg) repeating-linear-gradient(45deg,#ffffff0a 0 2px,transparent 2px 22px);color:var(--linen);font:500 17px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;
+ overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ padding:max(8px,env(safe-area-inset-top)) 14px max(8px,env(safe-area-inset-bottom))}
+header,#goals,footer{width:var(--s);min-width:min(300px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:28px;line-height:1.05;font-weight:800;margin:0}
+button{font:700 17px/1 "Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--pink);border:0;border-radius:14px;min-height:46px;padding:4px 16px;cursor:pointer;box-shadow:0 3px 0 #0005}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#goals{justify-content:center;min-height:46px;flex-wrap:wrap;font-weight:700;font-size:20px}
+.goal{display:flex;align-items:center;gap:7px;background:var(--deep);border-radius:23px;padding:5px 15px 5px 7px}
+.goal .btn{position:static;width:34px;height:34px}
+#board{position:relative;width:var(--s);height:var(--s);flex:none;background:var(--linen);border-radius:8px;box-shadow:0 0 0 7px #d94f70,0 0 0 9px #ffd9e0,0 12px 0 6px #0004;touch-action:none}
+#board i.cell{position:absolute;width:var(--c);height:var(--c);border:1px dashed #d9bfa5}
+#board i.alt{background:#f3dfc7}
+.p{position:absolute;width:var(--c);height:var(--c);border-radius:14%;border:1px solid #0002;box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff6}
+.p::before{content:"";position:absolute;inset:9%;border:1.5px dashed #fffb;border-radius:10%}
+.c1{background:#c93a5e radial-gradient(#f7b3c0 16%,transparent 19%) 0 0/33.4% 33.4%}
+.c2{background:#2f8490 repeating-linear-gradient(90deg,#7dbfc4 0 6%,transparent 6% 25%)}
+.c3{background:#eab044 repeating-linear-gradient(45deg,#f8d88c 0 3px,transparent 3px 9px)}
+.c4{background:#7a5299 radial-gradient(#c9a9dc 20%,transparent 23%) 0 0/50% 50%}
+.c5{background:#7d9f5b linear-gradient(#b9d09a88 50%,transparent 50%) 0 0/50% 50%}
+.c6{background:#ee8f86 linear-gradient(90deg,#fbc9c0aa 50%,transparent 50%) 0 0/40% 100%}
+.btn{position:absolute;inset:14%;border-radius:50%;z-index:1;border:2px solid #0004;box-shadow:inset 0 0 0 3px #fff6,0 2px 3px #0006;
+ background-image:radial-gradient(circle at 36% 36%,#0009 8%,transparent 10%),radial-gradient(circle at 64% 36%,#0009 8%,transparent 10%),radial-gradient(circle at 36% 64%,#0009 8%,transparent 10%),radial-gradient(circle at 64% 64%,#0009 8%,transparent 10%)}
+.b1{background-color:#ff5f7a}.b2{background-color:#59c9f0}.b3{background-color:#fff3c4}
+.ghost{opacity:.5}.hint{position:absolute;width:var(--c);height:var(--c);background:#ffd05c99;pointer-events:none}
+.pop{animation:pop .38s forwards;z-index:3}
+@keyframes pop{40%{transform:scale(1.18)}to{transform:scale(0) rotate(35deg);opacity:0}}
+#tip{flex:1;text-align:center}
+#tray{width:var(--s);min-width:min(300px,100%);height:112px;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.slot{background:var(--deep);border-radius:16px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.shape{position:relative;pointer-events:none}
+.slot .shape{--c:20px}
+.slot.no{opacity:.45}
+#drag{position:fixed;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+#ghost,#fx{pointer-events:none}
+dialog{border:0;border-radius:22px;background:var(--linen);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 28px));max-height:86dvh;overflow:auto;text-align:center}
+dialog::backdrop{background:#2b0818b3}
+dialog h2{font-size:32px;line-height:1.05;margin:0 0 8px}dialog p{margin:0 0 16px}
+dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+dialog button.main{background:#c22f55;color:#fff}
+#map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
+#map button{padding:0;min-height:48px;border-radius:8px;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;box-shadow:none;font-size:19px}
+#map button:disabled{background:#e6d0b8;color:#6f5548;text-shadow:none;opacity:1}
+#map .now{outline:3px solid var(--ink)}
+[hidden]{display:none!important}
+#home{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2dvh,16px);text-align:center;--w:min(100vw - 72px,480px,(100dvh - 424px)*1.667);
+ padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+#home::before,#home::after{content:"";flex:1 0 0}
+#home h1{font-size:clamp(36px,11vw,50px)}#home p{margin:0;font-size:19px}
+#big{--c:calc(max(var(--w),250px)/10);position:relative;isolation:isolate;width:calc(var(--c)*10);height:calc(var(--c)*6);flex:none;margin:20px}
+#big::before{content:"";position:absolute;z-index:-1;inset:-16px;border-radius:12px;border:4px solid #ffdbe1;box-shadow:0 10px 0 #0004;
+ background:repeating-linear-gradient(45deg,#c93a5e 0 11px,#fdf1e1 11px 15px,#2f8490 15px 26px,#fdf1e1 26px 30px,#eab044 30px 41px,#fdf1e1 41px 45px)}
+#big::after{content:"";position:absolute;z-index:-1;inset:0;background:#fdf1e1}
+#big svg{position:absolute;width:var(--c);height:var(--c);display:block}
+#big .todo{filter:grayscale(1);opacity:.5}
+#big .next{outline:3px solid var(--sun);outline-offset:-1px;box-shadow:0 0 0 5px #6b1b3f;filter:none;opacity:1;z-index:1;border-radius:2px}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px);margin:0}
+#stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:15px;line-height:1.2}#stats dd{margin:0;font-size:32px;line-height:1.1;font-weight:800;color:var(--sun)}
+#home .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,480px)}
+#home .row button{flex:1 1 auto;padding:4px 8px}#home #install{flex:1 0 100%}#moveLink{color:var(--sun);font-weight:700;padding:10px}#home #play{flex:1 0 100%;min-height:60px;font-size:23px;background:var(--sun)}
+@media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+</style></head><body>
+<section id="home">
+<h1>Patch and Button</h1>
+<div id="big" role="img"></div>
+<p id="prog"></p>
+<dl id="stats"></dl>
+<div class="row"><button id="play">Play</button><button id="endless">Endless</button><button id="all">All quilts</button><button id="install" hidden>Install the app</button></div>
+<a id="moveLink" hidden target="_blank" rel="noopener">Move my progress to the new app</a>
+</section>
+<main hidden>
+<header><h1 id="title">Patch and Button</h1><button id="menu">Menu</button></header>
+<div id="goals" aria-live="polite"></div>
+<div id="board" aria-label="Quilt board"><div id="cells"></div><div id="ghost"></div><div id="fx"></div></div>
+<div id="tray"></div>
+<footer><button id="undo">Undo</button><span id="tip">Drag a patch onto the quilt</span><button id="fresh">Swap</button></footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),N=9,KEY='patchbutton1',LEVELS=60,SWAPS=3;
+const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],
+[[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
+[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[0,2],[1,0],[1,1],[1,2]]];
+const WEIGHT=[2,4,5,5,5,3,3,3,4,3,3,2,1,1,2];
+// Every group of nine cells that clears: rows, columns, 3x3 squares
+const GROUPS=[];
+for(let i=0;i<9;i++){const r=[],c=[],q=[];for(let j=0;j<9;j++){r.push(i*9+j);c.push(j*9+i);q.push((Math.floor(i/3)*3+Math.floor(j/3))*9+i%3*3+j%3)}GROUPS.push(r,c,q)}
+const rnd=n=>Math.floor(Math.random()*n);
+const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const turn=cells=>{const h=Math.max(...cells.map(c=>c[0]));return cells.map(([r,c,b])=>[c,h-r,b])};
+const fits=(b,cells,r,c)=>cells.every(([y,x])=>y+r>=0&&y+r<N&&x+c>=0&&x+c<N&&!b[(y+r)*9+x+c]);
+const fitsAny=(b,cells)=>b.some((_,i)=>fits(b,cells,Math.floor(i/9),i%9));
+const full=b=>GROUPS.filter(g=>g.every(i=>b[i]));
+// Cell value = cloth colour (1-6) + 10 * button colour (0-3)
+function levelStart(n){
+ const R=seeded(n*7919),b=Array(81).fill(0),kinds=n<4?1:n<16?2:3,goal=[0,0,0];
+ for(let k=0;k<kinds;k++)goal[(k+n)%3]=Math.min(12,3+Math.floor(n/8)+Math.floor(R()*3));
+ const pairs=Math.min(12,2+Math.floor(n/5)),mode=n%3;
+ for(let k=0;k<pairs;k++){
+  const r=Math.floor(R()*9),c=Math.floor(R()*9),col=1+Math.floor(R()*6),kind=[0,1,2].filter(i=>goal[i]);
+  const spots=[[r,c],mode==0?[r,8-c]:mode==1?[8-r,c]:[8-r,8-c]];
+  for(const[y,x]of spots){const i=y*9+x;if(b[i])continue;b[i]=col+(R()<.4?10*(kind[Math.floor(R()*kind.length)]+1):0);if(full(b).length)b[i]=0}
+ }
+ return{b,goal};
+}
+let S={done:0,best:0,sound:true,g:null,hold:{},days:0,last:''},undo=[],busy=false,drag=null,fxT=0,playing=false;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o=='object')S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function newPiece(){
+ let t=rnd(WEIGHT.reduce((a,b)=>a+b)),i=0;while((t-=WEIGHT[i])>=0)i++;
+ let cells=SHAPES[i].map(c=>[...c,0]);for(let k=rnd(4);k--;)cells=turn(cells);
+ const need=[0,1,2].filter(k=>S.g.goal[k]>S.g.got[k]);
+ if(need.length&&Math.random()<.5)cells[rnd(cells.length)][2]=need[rnd(need.length)]+1;
+ return{c:1+rnd(6),cells};
+}
+function deal(){
+ S.g.tray=[newPiece(),newPiece(),newPiece()];
+ for(let k=0;k<40&&!S.g.tray.some(p=>fitsAny(S.g.b,p.cells));k++)S.g.tray[0]=newPiece();
+ if(!S.g.tray.some(p=>fitsAny(S.g.b,p.cells)))S.g.tray[0]={c:1,cells:[[0,0,0]]};
+}
+const kind=g=>g.level?'q':'e',sum=a=>a.reduce((x,y)=>x+y,0);
+// Totals live inside each game until it is replaced, so undo takes them back too
+const bank=g=>{S.tot.btn+=sum(g.got);S.tot.clr+=g.clr||0};
+function upgrade(){
+ S.hold??={};S.days??=0;S.last??='';
+ // A mode that has been removed saved its games as level -1
+ if(S.g?.level<0){const k=S.hold.q?'q':'e';S.g=S.hold[k]||null;S.hold[k]=null}
+ if(!S.tot){S.tot={btn:0,clr:0};for(let i=1;i<=S.done;i++)if(!(S.g&&S.g.level==i&&won()))S.tot.btn+=sum(levelStart(i).goal)}
+}
+function totals(){const gs=[S.g,S.hold.q,S.hold.e].filter(Boolean);return{btn:S.tot.btn+sum(gs.map(g=>sum(g.got))),clr:S.tot.clr+sum(gs.map(g=>g.clr||0))}}
+function view(p){playing=p;$('home').hidden=p;document.querySelector('main').hidden=!p}
+function resume(k){
+ if(S.g&&kind(S.g)!=k){const h=S.hold[k];if(!h)return start(k=='q'?Math.min(LEVELS,S.done+1):0);S.hold[kind(S.g)]=S.g;S.hold[k]=null;S.g=h;undo=[];save()}
+ if(won())return start(Math.min(LEVELS,S.g.level+1));
+ $('dlg').close();view(true);draw();check();
+}
+// The big quilt: six traditional block patterns, mirrored left-right and top-bottom
+const poly=(c,...a)=>a.map(p=>`<path fill="${c}" d="M${p}z"/>`).join('');
+const BLOCKS=[
+ (a,b)=>poly(a,'0 0h30v30','60 0v30h-30','60 60h-30v-30','0 60v-30h30')+poly(b,'0 0v30h30','30 0h30l-30 30','60 30v30l-30-30','30 60h-30l30-30'),
+ (a,b)=>poly(b,'15 0h30l-15 15','60 15v30l-15-15','45 60h-30l15-15','0 45v-30l15 15')+poly(a,'15 15h30v30h-30','15 0v15h15','45 0v15h-15','60 15h-15v15','60 45h-15v-15','45 60v-15h-15','15 60v-15h15','0 45h15v-15','0 15h15v15')+`<circle cx="30" cy="30" r="7" fill="${b}"/>`,
+ (a,b)=>[0,45,90,135].map(d=>`<ellipse cx="30" cy="30" rx="25" ry="8.5" fill="${a}" transform="rotate(${d} 30 30)"/>`).join('')+`<circle cx="30" cy="30" r="8" fill="${b}"/>`,
+ (a,b)=>`<path fill="${a}" d="M30 52C8 37 7 25 9 19c4-10 17-10 21 0c4-10 17-10 21 0c2 6 1 18-21 33z"/><path fill="none" stroke="${b}" stroke-width="2" stroke-dasharray="4 3" d="M30 44C15 33 14 26 15 22c3-6 11-5 15 4c4-9 12-10 15-4c1 4 0 11-15 22z"/>`,
+ (a,b)=>poly(a,'30 0l30 30l-30 30l-30-30')+poly(b,'15 15h30v30h-30')+poly('#fdf1e1','30 15l15 15l-15 15l-15-15')+poly(a,'22.5 22.5h15v15h-15'),
+ (a,b)=>poly(a,'0 20l30-20l30 20','0 60l30-20l30 20')+poly(b,'0 40l30-20l30 20'),
+];
+const PLAN=['140513','352041','214350'],INKS=['#c93a5e','#2f8490','#eab044','#7a5299','#ee8f86','#7d9f5b'];
+function block(i,cls){
+ const r=Math.floor(i/10),c=i%10,y=Math.min(r,5-r),x=Math.min(c,9-c),t=+PLAN[y][x],k=(x+y*2)%6;
+ return`<svg class="${cls}" viewBox="0 0 60 60" style="left:calc(var(--c)*${c});top:calc(var(--c)*${r})"><path fill="${(r+c)%2?'#fbdcd8':'#fff6e8'}" d="M0 0h60v60h-60z"/>${BLOCKS[t](INKS[k],INKS[(k+2)%6])}<path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 3" d="M3 3h54v54h-54z"/><path fill="none" stroke="#4d0f2b" stroke-opacity=".22" stroke-width="1.5" d="M0 0h60v60h-60z"/></svg>`;
+}
+// Progress moves between addresses as five plain numbers in the link: levels, best score, days, buttons, lines
+const APP='https://conmorcodes.github.io/patch-and-button-app/',ATAPP=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+function receive(){
+ const m=/^#move-(\d{1,2})-(\d{1,7})-(\d{1,5})-(\d{1,7})-(\d{1,7})$/.exec(location.hash);if(!m||!ATAPP)return;
+ history.replaceState(null,'',location.pathname);
+ const[done,best,days,btn,clr]=m.slice(1).map(Number),t=totals(),ahead=Math.min(LEVELS,done)>S.done;
+ // Keep the higher number each time, so opening the link twice or late never loses anything
+ S.best=Math.max(S.best,best);S.tot.btn+=Math.max(0,btn-t.btn);S.tot.clr+=Math.max(0,clr-t.clr);
+ if(days>S.days){S.days=days;S.last=new Date().toDateString()}
+ if(ahead){S.done=Math.min(LEVELS,done);start(Math.min(LEVELS,S.done+1))}
+ save();
+}
+function home(){
+ $('dlg').close();view(false);
+ const q=kind(S.g)=='q'?S.g:S.hold.q,n=!q?Math.min(LEVELS,S.done+1):q.goal.every((x,i)=>q.got[i]>=x)?Math.min(LEVELS,q.level+1):q.level,t=totals(),row=10-S.done%10;
+ $('big').innerHTML=Array.from({length:LEVELS},(_,i)=>block(i,i<S.done?'':i==S.done?'todo next':'todo')).join('');
+ $('big').setAttribute('aria-label',`${S.done} of ${LEVELS} patches sewn`);
+ $('prog').textContent=S.done>=LEVELS?'All 60 quilts finished. The big quilt is complete!':S.done?`${S.done} of ${LEVELS} sewn, ${row} more to fill the row`:'Each level you finish colors in a patch';
+ $('stats').innerHTML=[['Buttons',t.btn],['Lines cleared',t.clr],['Days played',S.days]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}</dd></div>`).join('');
+ $('play').textContent='Play quilt '+n;
+ $('moveLink').hidden=ATAPP;$('moveLink').href=APP+'#move-'+[S.done,S.best,S.days,t.btn,t.clr].join('-');
+}
+function start(level){
+ const nk=kind({level});
+ if(S.g){if(kind(S.g)==nk)bank(S.g);else{S.hold[kind(S.g)]=S.g;if(S.hold[nk])bank(S.hold[nk])}}S.hold[nk]=null;
+ const l=level?levelStart(level):{b:Array(81).fill(0),goal:[0,0,0]};
+ S.g={level,b:l.b,goal:l.goal,got:[0,0,0],score:0,clr:0,swaps:SWAPS};undo=[];deal();save();view(true);draw();$('dlg').close();
+}
+const swapsLeft=()=>S.g.swaps??SWAPS; // games saved before swaps were limited get a full set
+const won=()=>S.g.level&&S.g.goal.every((n,i)=>S.g.got[i]>=n);
+const cellHTML=(v,r,c,x='')=>`<div class="p c${v%10} ${x}" style="left:calc(var(--c)*${c});top:calc(var(--c)*${r})">${v>9?`<b class="btn b${Math.floor(v/10)}"></b>`:''}</div>`;
+const shapeHTML=p=>{const h=Math.max(...p.cells.map(c=>c[0]))+1,w=Math.max(...p.cells.map(c=>c[1]))+1;
+ return`<div class="shape" style="width:calc(var(--c)*${w});height:calc(var(--c)*${h})">${p.cells.map(([r,c,b])=>cellHTML(p.c+10*b,r,c)).join('')}</div>`};
+const GRID=Array.from({length:81},(_,i)=>`<i class="cell ${(Math.floor(i/27)+Math.floor(i%9/3))%2?'alt':''}" style="left:calc(var(--c)*${i%9});top:calc(var(--c)*${Math.floor(i/9)})"></i>`).join('');
+function drawBoard(){$('cells').innerHTML=GRID+S.g.b.map((v,i)=>v?cellHTML(v,Math.floor(i/9),i%9):'').join('')}
+function draw(){
+ const g=S.g;drawBoard();
+ $('title').textContent=g.level?'Quilt '+g.level:'Endless quilt';
+ $('goals').innerHTML=g.level?g.goal.map((n,i)=>n?`<span class="goal"><b class="btn b${i+1}"></b>${g.got[i]>=n?'Done':n-g.got[i]+' left'}</span>`:'').join('')
+  :`<span class="goal" style="padding-left:15px">Score ${g.score}</span><span class="goal" style="padding-left:15px">Best ${S.best}</span>`;
+ $('tray').innerHTML=g.tray.map((p,i)=>`<div class="slot ${p&&!fitsAny(g.b,p.cells)?'no':''}" data-i="${i}">${p?shapeHTML(p):''}</div>`).join('');
+ $('undo').disabled=!undo.length;$('fresh').disabled=!swapsLeft();$('fresh').textContent=`Swap (${swapsLeft()})`;
+}
+let ac;
+function tone(...f){if(!S.sound)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.08;
+ o.type='triangle';o.frequency.value=q;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
+const remember=()=>{undo.push(JSON.stringify(S.g));if(undo.length>60)undo.shift()};
+function place(i,r,c){
+ const g=S.g,p=g.tray[i];if(!p||busy||!fits(g.b,p.cells,r,c))return false;
+ remember();
+ for(const[y,x,b]of p.cells)g.b[(y+r)*9+x+c]=p.c+10*b;
+ g.tray[i]=null;g.score+=p.cells.length;
+ const gs=full(g.b),hit=[...new Set(gs.flat())],before=[...g.b];
+ for(const k of hit){const b=Math.floor(g.b[k]/10);if(b)g.got[b-1]++;g.b[k]=0}
+ g.score+=gs.length*gs.length*20;g.clr=(g.clr||0)+gs.length;const day=new Date().toDateString();if(S.last!=day){S.last=day;S.days++}S.best=g.level?S.best:Math.max(S.best,g.score);
+ if(g.tray.every(t=>!t))deal();
+ if(won())S.done=Math.max(S.done,g.level);
+ save();draw();
+ // The clearing animation has its own layer, so the next patch can be picked up straight away
+ if(hit.length){$('fx').innerHTML=hit.map(k=>cellHTML(before[k],Math.floor(k/9),k%9,'pop')).join('');clearTimeout(fxT);fxT=setTimeout(()=>$('fx').innerHTML='',400);tone(523,659,784,...(gs.length>1?[1047]:[]))}else tone(300);
+ if(won()||!g.tray.some(t=>t&&fitsAny(g.b,t.cells))){busy=true;setTimeout(()=>{busy=false;if(playing)check()},hit.length?420:150)}
+ return true;
+}
+function check(){
+ if(won())return finish();
+ if(!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells)))stuck();
+}
+function show(html,acts){const d=$('dlg');d.innerHTML=html;for(const id in acts)$(id).onclick=acts[id];if(!d.open)d.showModal()}
+function finish(){
+ const n=S.g.level,last=n>=LEVELS;tone(523,659,784,1047,1319);
+ show(`<h2>Quilt ${n} finished</h2><p>${last?'That was the last one. Every quilt is done!':`You sewed ${S.done} of ${LEVELS} patches into the big quilt.`}</p><div class="row"><button class="main" id="d1">${last?'Play endless':'Next quilt'}</button><button id="d2">See my quilt</button></div>`,{d1:()=>last?resume('e'):start(n+1),d2:home});
+}
+// No patch fits: the level is lost unless a swap is left
+function stuck(){
+ const e=!S.g.level,n=swapsLeft(),left=sum(S.g.goal.map((x,i)=>Math.max(0,x-S.g.got[i])));
+ undo=[];draw();if(!n)tone(392,330,262);
+ const again=`<button ${n?'':'class="main"'} id="d1">${e?'Play again':'Try again'}</button>`;
+ show(`<h2>${n?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Quilt ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
+ <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${again}<button id="d3">Home</button></div>`,
+ {d1:()=>start(S.g.level),d3:home,...(n?{d2:()=>{$('dlg').close();swap()}}:{})});
+}
+// A swap can't be undone, otherwise undo would hand it back
+function swap(){if(busy||drag||!swapsLeft())return;S.g.swaps=swapsLeft()-1;undo=[];deal();save();draw()}
+function back(){if(busy||drag||!undo.length)return;S.g=JSON.parse(undo.pop());save();draw();if(!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells)))stuck()}
+function menu(){
+ show(`<h2>Paused</h2><p>Drag patches onto the quilt. Fill a row, a column or a big square to clear it and collect its buttons. If no patch fits and you have no swaps left, the quilt starts over.</p>
+ <div class="row"><button class="main" id="d1">Keep playing</button><button id="d2">Home</button><button id="d3">Restart</button><button id="d4">Sound: ${S.sound?'on':'off'}</button></div>`,
+ {d1:()=>resume(kind(S.g)),d2:home,d3:()=>start(S.g.level),d4:()=>{S.sound=!S.sound;save();$('d4').textContent='Sound: '+(S.sound?'on':'off')}});
+}
+function pick(){
+ show(`<h2>All quilts</h2><p>Play any finished quilt again.</p>
+ <div id="map">${Array.from({length:LEVELS},(_,i)=>`<button data-l="${i+1}" class="${i<S.done?'c'+(1+(i+Math.floor(i/6))%6):i==S.done?'main':''}" ${i>S.done?'disabled':''} aria-label="Quilt ${i+1}">${i+1}</button>`).join('')}</div>
+ <button id="d1">Close</button>`,{d1:()=>$('dlg').close()});
+ $('map').onclick=e=>{const l=+e.target.dataset.l;if(l)S.g.level==l&&!won()?resume('q'):start(l)};
+}
+// Dragging: the patch floats above the finger so it stays visible. Sizes are measured once
+// per drag and drawing happens once per frame, which keeps it smooth on phones.
+function target(px,py){
+ const fy=(py-drag.by)/drag.c,fx=(px-drag.bx)/drag.c,cells=S.g.tray[drag.i].cells;
+ let best=null,bd=drag.touch?1.25:.95;
+ for(let a=Math.floor(fy)-1;a<=fy+2;a++)for(let b=Math.floor(fx)-1;b<=fx+2;b++){const d=Math.hypot(fy-a,fx-b);if(d<bd&&fits(S.g.b,cells,a,b)){bd=d;best=[a,b]}}
+ return best;
+}
+function lift(){
+ const el=document.createElement('div'),r=$('board').getBoundingClientRect();el.id='drag';el.innerHTML=shapeHTML(S.g.tray[drag.i]);document.body.append(el);
+ Object.assign(drag,{el,bx:r.left,by:r.top,c:r.width/9,w:el.offsetWidth,h:el.offsetHeight});drag.slot.style.opacity=.25;drag.slot.firstChild.style.opacity=0;
+}
+function paint(){
+ if(!drag?.el)return;drag.raf=0;
+ // On touch the patch travels a little further than the finger, so the top rows are an easy reach
+ const g=drag.touch?1.2:1,x=drag.cx-drag.w/2,y=drag.y+(drag.cy-drag.y)*g-(drag.touch?drag.h+36:drag.h/2);
+ drag.el.style.transform=`translate3d(${x}px,${y}px,0)`;
+ const t=target(x,y),k=t+'';if(k==drag.k)return;drag.k=k;drag.t=t;
+ if(!t){$('ghost').innerHTML='';return}
+ const p=S.g.tray[drag.i],b=[...S.g.b];for(const[y,x]of p.cells)b[(y+t[0])*9+x+t[1]]=1;
+ $('ghost').innerHTML=p.cells.map(([y,x,n])=>cellHTML(p.c+10*n,y+t[0],x+t[1],'ghost')).join('')+[...new Set(full(b).flat())].map(i=>`<div class="hint" style="left:calc(var(--c)*${i%9});top:calc(var(--c)*${Math.floor(i/9)})"></div>`).join('');
+}
+function move(e){
+ if(!drag||e.pointerId!=drag.id)return;
+ drag.cx=e.clientX;drag.cy=e.clientY;
+ if(!drag.el){if(Math.hypot(drag.cx-drag.x,drag.cy-drag.y)<(drag.touch?12:6))return;lift()}
+ drag.raf||=requestAnimationFrame(paint);
+}
+function drop(e,cancel){
+ if(!drag||e.pointerId!=drag.id)return;
+ if(drag.el&&!cancel){cancelAnimationFrame(drag.raf);drag.cx=e.clientX;drag.cy=e.clientY;paint()}
+ const d=drag;drag=null;cancelAnimationFrame(d.raf);d.el?.remove();$('ghost').innerHTML='';
+ if(!d.el)return;
+ if(cancel||!d.t||!place(d.i,...d.t))draw();
+}
+$('tray').addEventListener('pointerdown',e=>{
+ const s=e.target.closest('.slot');if(!s||busy||drag||e.button||!S.g.tray[s.dataset.i])return;
+ e.preventDefault();drag={i:+s.dataset.i,id:e.pointerId,x:e.clientX,y:e.clientY,slot:s,touch:e.pointerType!='mouse'};
+ try{$('tray').setPointerCapture(e.pointerId)}catch{}
+});
+addEventListener('pointermove',move);addEventListener('pointerup',e=>drop(e));addEventListener('pointercancel',e=>drop(e,true));
+// Stop the phone from scrolling, zooming or refreshing the page in the middle of a drag
+for(const t of['touchstart','touchmove'])document.querySelector('main').addEventListener(t,e=>{if(!e.target.closest('button')&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>e.preventDefault());
+$('undo').onclick=back;$('fresh').onclick=swap;$('menu').onclick=()=>{if(!busy&&!drag)menu()};
+$('dlg').addEventListener('cancel',e=>{if(playing&&(won()||!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells))))e.preventDefault()});
+$('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').onclick=pick;
+const boot=d=>{
+ if(d?.S?.g){S=d.S;undo=d.undo||[]}
+ upgrade();if(!S.g)start(Math.min(LEVELS,S.done+1));
+ receive();
+ if(d?.playing){view(true);draw();check()}else home();
+};
+window.claude?.hot?.snapshot?.(()=>({S,undo,playing}));
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#move-')){receive();home()}});
+// Chrome on Android offers installing; show it as a button on the home page
+let offer=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true});
+$('install').onclick=async()=>{if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt()};
+// Offline play, where the site allows it (not inside claude.ai)
+if(!window.claude&&'serviceWorker'in navigator&&self==top)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>

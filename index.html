@@ -65,6 +65,8 @@ dialog{border:0;border-radius:22px;background:var(--linen);color:var(--ink);padd
 dialog::backdrop{background:#3d0a28b3}
 dialog h2{font-size:32px;line-height:1.05;margin:0 0 8px}dialog p{margin:0 0 16px}
 dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.gift .yarn{width:96px;height:96px;display:block;margin:0 auto 10px;animation:roll .7s ease-out}
+@keyframes roll{from{transform:translateX(-110px) rotate(-300deg)}}
 dialog .stick{position:sticky;bottom:-22px;background:var(--linen);margin:0 -22px -22px;padding:12px 22px 18px}
 dialog button.main{background:#dc2c69;color:#fff}
 #map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
@@ -93,7 +95,7 @@ dialog button.main{background:#dc2c69;color:#fff}
 #stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:15px;line-height:1.2}#stats dd{margin:0;font-size:32px;line-height:1.1;font-weight:800;color:var(--sun)}
 #home .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,480px)}
 #home .row button{flex:1 1 auto;padding:4px 8px}#home #play{flex:1 0 100%;min-height:60px;font-size:23px;background:var(--sun)}
-@media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+@media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}.gift .yarn{animation:none}}
 </style></head><body>
 <section id="home">
 <h1>Patch and Button</h1>
@@ -240,6 +242,7 @@ function home(at){
  shown=typeof at=='number'?at:quiltOf(S.done+1);drawQuilt();
  $('stats').innerHTML=[['Buttons',t.btn],['Lines',t.clr],['Days',S.days],['Scraps',S.scraps,YARN]].map(([a,b,i=''])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}${i}</dd></div>`).join('');
  $('play').textContent='Play level '+n;
+ gift();
 }
 function start(level){
  const nk=kind({level}),extra=(S.g&&kind(S.g)==nk?S.g:S.hold[nk])?.tray[3];ripping=false;
@@ -414,10 +417,27 @@ addEventListener('contextmenu',e=>e.preventDefault());
 $('undo').onclick=back;$('board').addEventListener('pointerdown',rip);$('kit').onclick=()=>{if(busy||drag)return;if(ripping){ripping=false;draw();check()}else kit()};$('store').onclick=shop;$('fresh').onclick=swap;$('menu').onclick=()=>{if(!busy&&!drag){ripping=false;draw();menu()}};
 $('dlg').addEventListener('cancel',e=>{if(playing&&(won()||!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells))))e.preventDefault()});
 $('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').onclick=pick;$('prev').onclick=()=>{shown--;drawQuilt()};$('nextq').onclick=()=>{shown++;drawQuilt()};
+// One scrap for each day the game is opened, by the phone's own date. Moving the clock back earns nothing.
+let owed=false;
+// The pop-up waits if another one is open, and shows the next time the home page does
+function gift(){
+ if(!owed||$('dlg').open)return;owed=false;tone(784,1047,1319);
+ show(`<div class="gift">${YARN}</div><h2>You earned a scrap!</h2><p>Thanks for stopping by today. You now have <b>${S.scraps}</b>. Come back tomorrow for another.</p><button class="main" id="d1">Thank you</button>`,{d1:()=>{$('dlg').close();if(playing)check()}});
+}
+function daily(){
+ const d=new Date(),day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ if(S.daily&&day<=S.daily)return;
+ const fresh=!S.daily&&!S.done&&!S.days;S.daily=day;
+ if(fresh||S.scraps>=CAP)return save();
+ S.scraps++;undo=undo.map(u=>{const o=JSON.parse(u);o.scraps++;return JSON.stringify(o)});save();
+ owed=true;if(!playing&&!$('dlg').open)home();else gift();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!drag&&!busy)daily()});
 const boot=d=>{
  if(d?.S?.g){S=d.S;undo=d.undo||[]}
  upgrade();if(!S.g)start(Math.min(LEVELS,S.done+1));
  if(d?.playing){view(true);draw();check()}else home();
+ daily();
 };
 window.claude?.hot?.snapshot?.(()=>({S,undo,playing}));
 // Offline play, where the site allows it (not inside claude.ai)

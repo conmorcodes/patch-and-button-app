@@ -22,8 +22,9 @@ button{font:700 17px/1 "Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--ink
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-#goals{justify-content:center;min-height:46px;flex-wrap:wrap;font-weight:700;font-size:20px}
-.goal{display:flex;align-items:center;gap:7px;background:var(--deep);border-radius:23px;padding:5px 15px 5px 7px}
+#goals{justify-content:center;min-height:46px;font-weight:700;font-size:20px}
+#goals.three{font-size:17px;gap:6px}#goals.three .goal{gap:5px;padding:5px 11px 5px 5px}#goals.three .btn{width:28px;height:28px}
+.goal{display:flex;align-items:center;gap:7px;background:var(--deep);border-radius:23px;padding:5px 15px 5px 7px;white-space:nowrap}
 .goal .btn{position:static;width:34px;height:34px}
 #board{position:relative;width:var(--s);height:var(--s);flex:none;background:var(--linen);border-radius:8px;box-shadow:0 0 0 7px #d94f70,0 0 0 9px #ffd9e0,0 12px 0 6px #0004;touch-action:none}
 #board i.cell{position:absolute;width:var(--c);height:var(--c);border:1px dashed #d9bfa5}
@@ -42,11 +43,19 @@ button:disabled{opacity:.4;cursor:default}
 .ghost{opacity:.5}.hint{position:absolute;width:var(--c);height:var(--c);background:#ffd05c99;pointer-events:none}
 .pop{animation:pop .38s forwards;z-index:3}
 @keyframes pop{40%{transform:scale(1.18)}to{transform:scale(0) rotate(35deg);opacity:0}}
-#tip{flex:1;text-align:center}
-#tray{width:var(--s);min-width:min(300px,100%);height:112px;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#tray{width:var(--s);min-width:min(300px,100%);height:112px;flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px}
 .slot{background:var(--deep);border-radius:16px;display:grid;place-items:center;touch-action:none;cursor:grab}
 .shape{position:relative;pointer-events:none}
-.slot .shape{--c:20px}
+.slot .shape{--c:20px}#tray.four .shape{--c:13px}
+.slot.bought{box-shadow:inset 0 0 0 3px var(--sun)}
+#shop{background:var(--sun)}
+#note{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:var(--deep);color:var(--sun);font-weight:800;font-size:22px;line-height:1.15;text-align:center;border-radius:18px;padding:10px 18px;width:max-content;max-width:90%;opacity:0;transition:opacity .25s}
+#note.on{opacity:1}
+#board.rip{cursor:crosshair;outline:4px dashed var(--sun);outline-offset:9px}
+.item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:9px 0;border-top:2px dashed #e0c6a8}
+.item:last-of-type{margin-bottom:16px}.item .pic{display:grid;place-items:center;height:54px;--c:17px}.item svg{width:44px;height:44px}
+.item b{display:block;font-size:19px;line-height:1.15}.item small{display:block;font-size:15px;line-height:1.2}
+.item button{min-width:62px;background:#c22f55;color:#fff}
 .slot.no{opacity:.45}
 #drag{position:fixed;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
 #ghost,#fx{pointer-events:none}
@@ -77,7 +86,7 @@ dialog button.main{background:#c22f55;color:#fff}
 #pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,480px)}
 #pick b{font-size:21px;line-height:1.1}#pick small{display:block;font-size:15px;font-weight:500}
 #pick button{width:48px;padding:0;font-size:26px;flex:none}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px);margin:0}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,480px);margin:0}
 #stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:15px;line-height:1.2}#stats dd{margin:0;font-size:32px;line-height:1.1;font-weight:800;color:var(--sun)}
 #home .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,480px)}
 #home .row button{flex:1 1 auto;padding:4px 8px}#home #play{flex:1 0 100%;min-height:60px;font-size:23px;background:var(--sun)}
@@ -94,9 +103,9 @@ dialog button.main{background:#c22f55;color:#fff}
 <main hidden>
 <header><h1 id="title">Patch and Button</h1><button id="menu">Menu</button></header>
 <div id="goals" aria-live="polite"></div>
-<div id="board" aria-label="Quilt board"><div id="cells"></div><div id="ghost"></div><div id="fx"></div></div>
+<div id="board" aria-label="Quilt board"><div id="cells"></div><div id="ghost"></div><div id="fx"></div><div id="note" role="status"></div></div>
 <div id="tray"></div>
-<footer><button id="undo">Undo</button><span id="tip">Drag a patch onto the quilt</span><button id="fresh">Swap</button></footer>
+<footer><button id="undo">Undo</button><button id="shop">Shop</button><button id="fresh">Swap</button></footer>
 </main>
 <dialog id="dlg"></dialog>
 <script>
@@ -129,7 +138,15 @@ function levelStart(n){
  }
  return{b,goal};
 }
-let S={done:0,best:0,sound:true,g:null,hold:{},days:0,last:''},undo=[],busy=false,drag=null,fxT=0,playing=false;
+// The sewing shop. Scraps are earned by skill: clearing two or more at once, on a level not finished before.
+const CAP=40,ITEMS=[
+ {id:'square',name:'Single square',about:'Fits any gap',price:3,piece:{c:3,cells:[[0,0,0]]}},
+ {id:'across',name:'Strip across',about:'Three squares, side to side',price:4,piece:{c:2,cells:[[0,0,0],[0,1,0],[0,2,0]]}},
+ {id:'down',name:'Strip down',about:'Three squares, top to bottom',price:4,piece:{c:4,cells:[[0,0,0],[1,0,0],[2,0,0]]}},
+ {id:'ripper',name:'Seam ripper',about:'Removes one square. A button on it is lost.',price:5,pic:'<svg viewBox="0 0 44 44"><path stroke="#c93a5e" stroke-width="9" stroke-linecap="round" d="M9 35l11-11"/><path stroke="#8a8f98" stroke-width="4" stroke-linecap="round" fill="none" d="M21 23l8-8M29 15l9-8M29 15l6 4"/><circle cx="36" cy="19" r="3" fill="#c93a5e"/></svg>'},
+ {id:'swap',name:'Extra swap',about:'One more swap on this level',price:6,pic:'<svg viewBox="0 0 44 44" fill="none" stroke="#2f8490" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17h26l-7-8M36 28H10l7 8"/></svg>'},
+];
+let S={done:0,best:0,sound:true,g:null,hold:{},days:0,last:'',scraps:3},undo=[],busy=false,drag=null,fxT=0,noteT=0,ripping=false,playing=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o=='object')S={...S,...o}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function newPiece(){
@@ -140,9 +157,11 @@ function newPiece(){
  return{c:1+rnd(6),cells};
 }
 function deal(){
+ const extra=S.g.tray?.[3];
  S.g.tray=[newPiece(),newPiece(),newPiece()];
  for(let k=0;k<40&&!S.g.tray.some(p=>fitsAny(S.g.b,p.cells));k++)S.g.tray[0]=newPiece();
  if(!S.g.tray.some(p=>fitsAny(S.g.b,p.cells)))S.g.tray[0]={c:1,cells:[[0,0,0]]};
+ if(extra)S.g.tray[3]=extra;
 }
 const kind=g=>g.level?'q':'e',sum=a=>a.reduce((x,y)=>x+y,0);
 // Totals live inside each game until it is replaced, so undo takes them back too
@@ -213,14 +232,15 @@ function home(at){
  $('dlg').close();view(false);
  const q=kind(S.g)=='q'?S.g:S.hold.q,n=!q?Math.min(LEVELS,S.done+1):q.goal.every((x,i)=>q.got[i]>=x)?Math.min(LEVELS,q.level+1):q.level,t=totals();
  shown=typeof at=='number'?at:quiltOf(S.done+1);drawQuilt();
- $('stats').innerHTML=[['Buttons',t.btn],['Lines cleared',t.clr],['Days played',S.days]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}</dd></div>`).join('');
+ $('stats').innerHTML=[['Buttons',t.btn],['Lines',t.clr],['Days',S.days],['Scraps',S.scraps]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b.toLocaleString()}</dd></div>`).join('');
  $('play').textContent='Play level '+n;
 }
 function start(level){
- const nk=kind({level});
+ const nk=kind({level}),extra=(S.g&&kind(S.g)==nk?S.g:S.hold[nk])?.tray[3];ripping=false;
  if(S.g){if(kind(S.g)==nk)bank(S.g);else{S.hold[kind(S.g)]=S.g;if(S.hold[nk])bank(S.hold[nk])}}S.hold[nk]=null;
  const l=level?levelStart(level):{b:Array(81).fill(0),goal:[0,0,0]};
- S.g={level,b:l.b,goal:l.goal,got:[0,0,0],score:0,clr:0,swaps:SWAPS};undo=[];deal();save();view(true);draw();$('dlg').close();
+ S.g={level,b:l.b,goal:l.goal,got:[0,0,0],score:0,clr:0,swaps:SWAPS};if(extra)S.g.tray=[null,null,null,extra];undo=[];deal();save();view(true);draw();$('dlg').close();
+ if(level==1&&!S.done)note('Drag a patch onto the quilt',3500);
 }
 const swapsLeft=()=>S.g.swaps??SWAPS; // games saved before swaps were limited get a full set
 const won=()=>S.g.level&&S.g.goal.every((n,i)=>S.g.got[i]>=n);
@@ -234,22 +254,26 @@ function draw(){
  $('title').textContent=g.level?'Level '+g.level:'Endless quilt';
  $('goals').innerHTML=g.level?g.goal.map((n,i)=>n?`<span class="goal"><b class="btn b${i+1}"></b>${g.got[i]>=n?'Done':n-g.got[i]+' left'}</span>`:'').join('')
   :`<span class="goal" style="padding-left:15px">Score ${g.score}</span><span class="goal" style="padding-left:15px">Best ${S.best}</span>`;
- $('tray').innerHTML=g.tray.map((p,i)=>`<div class="slot ${p&&!fitsAny(g.b,p.cells)?'no':''}" data-i="${i}">${p?shapeHTML(p):''}</div>`).join('');
+ $('tray').innerHTML=g.tray.map((p,i)=>`<div class="slot ${i==3?'bought':''} ${p&&!fitsAny(g.b,p.cells)?'no':''}" data-i="${i}">${p?shapeHTML(p):''}</div>`).join('');
+ $('goals').classList.toggle('three',g.goal.filter(Boolean).length>2);$('tray').classList.toggle('four',g.tray.length>3);$('board').classList.toggle('rip',ripping);
+ $('shop').hidden=!g.level;$('shop').textContent=ripping?'Cancel':`Shop (${S.scraps})`;
  $('undo').disabled=!undo.length;$('fresh').disabled=!swapsLeft();$('fresh').textContent=`Swap (${swapsLeft()})`;
 }
 let ac;
 function tone(...f){if(!S.sound)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.08;
  o.type='triangle';o.frequency.value=q;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}}
-const remember=()=>{undo.push(JSON.stringify(S.g));if(undo.length>60)undo.shift()};
+const remember=()=>{undo.push(JSON.stringify({g:S.g,scraps:S.scraps}));if(undo.length>60)undo.shift()};
 function place(i,r,c){
  const g=S.g,p=g.tray[i];if(!p||busy||!fits(g.b,p.cells,r,c))return false;
  remember();
  for(const[y,x,b]of p.cells)g.b[(y+r)*9+x+c]=p.c+10*b;
- g.tray[i]=null;g.score+=p.cells.length;
+ g.tray[i]=null;if(i==3)g.tray.length=3;g.score+=p.cells.length;
  const gs=full(g.b),hit=[...new Set(gs.flat())],before=[...g.b];
+ const earned=g.level>S.done?Math.min(CAP-S.scraps,gs.length-1):0;
+ if(earned>0){S.scraps+=earned;note(`${gs.length} at once! +${earned} scrap${earned==1?'':'s'}`,1500)}
  for(const k of hit){const b=Math.floor(g.b[k]/10);if(b)g.got[b-1]++;g.b[k]=0}
  g.score+=gs.length*gs.length*20;g.clr=(g.clr||0)+gs.length;const day=new Date().toDateString();if(S.last!=day){S.last=day;S.days++}S.best=g.level?S.best:Math.max(S.best,g.score);
- if(g.tray.every(t=>!t))deal();
+ if(g.tray.slice(0,3).every(t=>!t))deal();
  if(won())S.done=Math.max(S.done,g.level);
  save();draw();
  // The clearing animation has its own layer, so the next patch can be picked up straight away
@@ -273,16 +297,38 @@ function finish(){
 }
 // No patch fits: the level is lost unless a swap is left
 function stuck(){
- const e=!S.g.level,n=swapsLeft(),left=sum(S.g.goal.map((x,i)=>Math.max(0,x-S.g.got[i])));
- undo=[];draw();if(!n)tone(392,330,262);
- const again=`<button ${n?'':'class="main"'} id="d1">${e?'Play again':'Try again'}</button>`;
- show(`<h2>${n?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Level ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
- <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${again}<button id="d3">Home</button></div>`,
- {d1:()=>start(S.g.level),d3:home,...(n?{d2:()=>{$('dlg').close();swap()}}:{})});
+ const e=!S.g.level,n=swapsLeft(),buy=!e&&S.scraps>=ITEMS[0].price,left=sum(S.g.goal.map((x,i)=>Math.max(0,x-S.g.got[i])));
+ undo=[];draw();if(!n&&!buy)tone(392,330,262);
+ const again=`<button ${n||buy?'':'class="main"'} id="d1">${e?'Play again':'Try again'}</button>`;
+ show(`<h2>${n||buy?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:buy?`None of these patches fit, but you have ${S.scraps} scraps to spend in the shop.`:e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Level ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
+ <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${buy?`<button ${n?'':'class="main"'} id="d4">Visit the shop</button>`:''}${again}<button id="d3">Home</button></div>`,
+ {d1:()=>start(S.g.level),d3:home,...(n?{d2:()=>{$('dlg').close();swap()}}:{}),...(buy?{d4:shop}:{})});
+}
+function note(t,ms=1100){const n=$('note');n.textContent=t;n.classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('on'),ms)}
+function shop(){
+ const full3=S.g.tray.length>3;
+ const acts={d1:()=>{$('dlg').close();check()}};for(const it of ITEMS)acts['buy-'+it.id]=()=>buyItem(it);
+ show(`<h2>Sewing shop</h2><p>You have <b>${S.scraps} scrap${S.scraps==1?'':'s'}</b>. ${S.g.level>S.done?'Clear 2 rows, columns or big squares in one move to earn 1, 3 to earn 2, and so on.':'You have already finished this level, so it earns no scraps.'}${full3?' Place the patch you bought before buying another.':''}</p>
+ ${ITEMS.map(it=>`<div class="item"><span class="pic">${it.piece?shapeHTML(it.piece):it.pic}</span><span><b>${it.name}</b><small>${it.about}</small></span><button id="buy-${it.id}" aria-label="Buy ${it.name} for ${it.price} scraps" ${S.scraps<it.price||it.piece&&full3?'disabled':''}>${it.price}</button></div>`).join('')}
+ <button id="d1">Close</button>`,acts);
+}
+function buyItem(it){
+ if(S.scraps<it.price)return;$('dlg').close();
+ // The ripper is paid for when a square is removed, so it can be cancelled
+ if(it.id=='ripper'){ripping=true;draw();note('Tap a square to remove it',2200);return}
+ remember();S.scraps-=it.price;
+ if(it.piece)S.g.tray[3]=JSON.parse(JSON.stringify(it.piece));else S.g.swaps=swapsLeft()+1;
+ tone(660,880);save();draw();check();
+}
+function rip(e){
+ if(!ripping)return;const r=$('board').getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/r.width*9),y=Math.floor((e.clientY-r.top)/r.height*9),i=y*9+c;
+ if(c<0||c>8||y<0||y>8||!S.g.b[i])return;
+ const v=S.g.b[i];remember();S.scraps-=ITEMS.find(x=>x.id=='ripper').price;S.g.b[i]=0;ripping=false;save();draw();tone(500,300);
+ $('fx').innerHTML=cellHTML(v,y,c,'pop');clearTimeout(fxT);fxT=setTimeout(()=>$('fx').innerHTML='',400);check();
 }
 // A swap can't be undone, otherwise undo would hand it back
-function swap(){if(busy||drag||!swapsLeft())return;S.g.swaps=swapsLeft()-1;undo=[];deal();save();draw()}
-function back(){if(busy||drag||!undo.length)return;S.g=JSON.parse(undo.pop());save();draw();if(!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells)))stuck()}
+function swap(){if(busy||drag||ripping||!swapsLeft())return;S.g.swaps=swapsLeft()-1;undo=[];deal();save();draw()}
+function back(){if(busy||drag||ripping||!undo.length)return;const u=JSON.parse(undo.pop());S.g=u.g;S.scraps=u.scraps;save();draw();if(!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells)))stuck()}
 function menu(){
  show(`<h2>Paused</h2><p>Drag patches onto the quilt. Fill a row, a column or a big square to clear it and collect its buttons. If no patch fits and you have no swaps left, the level starts over.</p>
  <div class="row"><button class="main" id="d1">Keep playing</button><button id="d2">Home</button><button id="d3">Restart</button><button id="d4">Sound: ${S.sound?'on':'off'}</button></div>`,
@@ -331,7 +377,7 @@ function drop(e,cancel){
  if(cancel||!d.t||!place(d.i,...d.t))draw();
 }
 $('tray').addEventListener('pointerdown',e=>{
- const s=e.target.closest('.slot');if(!s||busy||drag||e.button||!S.g.tray[s.dataset.i])return;
+ const s=e.target.closest('.slot');if(!s||busy||drag||ripping||e.button||!S.g.tray[s.dataset.i])return;
  e.preventDefault();drag={i:+s.dataset.i,id:e.pointerId,x:e.clientX,y:e.clientY,slot:s,touch:e.pointerType!='mouse'};
  try{$('tray').setPointerCapture(e.pointerId)}catch{}
 });
@@ -339,7 +385,7 @@ addEventListener('pointermove',move);addEventListener('pointerup',e=>drop(e));ad
 // Stop the phone from scrolling, zooming or refreshing the page in the middle of a drag
 for(const t of['touchstart','touchmove'])document.querySelector('main').addEventListener(t,e=>{if(!e.target.closest('button')&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());
-$('undo').onclick=back;$('fresh').onclick=swap;$('menu').onclick=()=>{if(!busy&&!drag)menu()};
+$('undo').onclick=back;$('board').addEventListener('pointerdown',rip);$('shop').onclick=()=>{if(busy||drag)return;if(ripping){ripping=false;draw();check()}else shop()};$('fresh').onclick=swap;$('menu').onclick=()=>{if(!busy&&!drag){ripping=false;draw();menu()}};
 $('dlg').addEventListener('cancel',e=>{if(playing&&(won()||!S.g.tray.some(p=>p&&fitsAny(S.g.b,p.cells))))e.preventDefault()});
 $('play').onclick=()=>resume('q');$('endless').onclick=()=>resume('e');$('all').onclick=pick;$('prev').onclick=()=>{shown--;drawQuilt()};$('nextq').onclick=()=>{shown++;drawQuilt()};
 const boot=d=>{

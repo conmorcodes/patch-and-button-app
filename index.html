@@ -49,6 +49,7 @@ button:disabled{opacity:.4;cursor:default}
 .slot .shape{--c:20px}#tray.four .shape{--c:13px}
 .slot.bought{box-shadow:inset 0 0 0 3px var(--sun)}
 #kit,#store{background:var(--sun)}
+footer button{white-space:nowrap;padding:4px 11px;font-size:16px}
 .yarn{width:1.35em;height:1.35em;vertical-align:-.35em}
 #home dd .yarn{width:.9em;height:.9em;vertical-align:-.1em}
 #note{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:var(--deep);color:var(--sun);font-weight:800;font-size:22px;line-height:1.15;text-align:center;border-radius:18px;padding:10px 18px;width:max-content;max-width:90%;opacity:0;transition:opacity .25s}
@@ -110,12 +111,14 @@ dialog button.main{background:#dc2c69;color:#fff}
 <div id="goals" aria-live="polite"></div>
 <div id="board" aria-label="Quilt board"><div id="cells"></div><div id="ghost"></div><div id="fx"></div><div id="note" role="status"></div></div>
 <div id="tray"></div>
-<footer><button id="undo">Undo</button><button id="kit">Kit</button><button id="fresh">Swap</button></footer>
+<footer><button id="undo">Undo</button><button id="kit">Sewing kit</button><button id="fresh">Swap</button></footer>
 </main>
 <dialog id="dlg"></dialog>
 <script>
 {
-const $=i=>document.getElementById(i),N=9,KEY='patchbutton1',PER=60,LEVELS=300,SWAPS=3;
+const $=i=>document.getElementById(i),N=9,KEY='patchbutton1',PER=60,LEVELS=300;
+// Free swaps shrink as levels get harder, so scraps and planning matter more. Endless keeps three.
+const freeSwaps=n=>!n||n<=20?3:n<=40?2:1;
 const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],
 [[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
 [[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[0,2],[1,0],[1,1],[1,2]]];
@@ -248,12 +251,12 @@ function start(level){
  const nk=kind({level}),extra=(S.g&&kind(S.g)==nk?S.g:S.hold[nk])?.tray[3];ripping=false;
  if(S.g){if(kind(S.g)==nk)bank(S.g);else{S.hold[kind(S.g)]=S.g;if(S.hold[nk])bank(S.hold[nk])}}S.hold[nk]=null;
  const l=level?levelStart(level):{b:Array(81).fill(0),goal:[0,0,0]};
- S.g={level,b:l.b,goal:l.goal,got:[0,0,0],score:0,clr:0,swaps:SWAPS,pack:level?{...S.kit}:{}};if(extra)S.g.tray=[null,null,null,extra];undo=[];deal();save();view(true);draw();$('dlg').close();
+ S.g={level,b:l.b,goal:l.goal,got:[0,0,0],score:0,clr:0,swaps:freeSwaps(level),pack:level?{...S.kit}:{}};if(extra)S.g.tray=[null,null,null,extra];undo=[];deal();save();view(true);draw();$('dlg').close();
  if(level==1&&!S.done)note('Drag a patch onto the quilt',3500);
 }
 const kitSize=()=>ITEMS.reduce((n,it)=>n+(S.kit[it.id]||0),0),packed=id=>Math.min(S.kit[id]||0,S.g.pack?.[id]||0),
  canUse=it=>S.g.level&&packed(it.id)>0&&!(it.piece&&S.g.tray.length>3);
-const swapsLeft=()=>S.g.swaps??SWAPS; // games saved before swaps were limited get a full set
+const swapsLeft=()=>S.g.swaps??freeSwaps(S.g.level); // games saved before swaps were limited get a full set
 const won=()=>S.g.level&&S.g.goal.every((n,i)=>S.g.got[i]>=n);
 const cellHTML=(v,r,c,x='')=>`<div class="p c${v%10} ${x}" style="left:calc(var(--c)*${c});top:calc(var(--c)*${r})">${v>9?`<b class="btn b${Math.floor(v/10)}"></b>`:''}</div>`;
 const shapeHTML=p=>{const h=Math.max(...p.cells.map(c=>c[0]))+1,w=Math.max(...p.cells.map(c=>c[1]))+1;
@@ -267,7 +270,7 @@ function draw(){
   :`<span class="goal" style="padding-left:15px">Score ${g.score}</span><span class="goal" style="padding-left:15px">Best ${S.best}</span>`;
  $('tray').innerHTML=g.tray.map((p,i)=>`<div class="slot ${i==3?'bought':''} ${p&&!fitsAny(g.b,p.cells)?'no':''}" data-i="${i}">${p?shapeHTML(p):''}</div>`).join('');
  $('goals').classList.toggle('three',g.goal.filter(Boolean).length>2);$('tray').classList.toggle('four',g.tray.length>3);$('board').classList.toggle('rip',ripping);
- $('kit').hidden=!g.level;$('kit').textContent=ripping?'Cancel':`Kit (${sum(ITEMS.map(it=>packed(it.id)))})`;
+ $('kit').hidden=!g.level;$('kit').textContent=ripping?'Cancel':`Sewing kit (${sum(ITEMS.map(it=>packed(it.id)))})`;
  $('undo').disabled=!undo.length;$('fresh').disabled=!swapsLeft();$('fresh').textContent=`Swap (${swapsLeft()})`;
 }
 let ac;
@@ -312,8 +315,8 @@ function stuck(){
  const e=!S.g.level,n=swapsLeft(),buy=ITEMS.some(canUse),left=sum(S.g.goal.map((x,i)=>Math.max(0,x-S.g.got[i])));
  undo=[];draw();if(!n&&!buy)tone(392,330,262);
  const again=`<button ${n||buy?'':'class="main"'} id="d1">${e?'Play again':'Try again'}</button>`;
- show(`<h2>${n||buy?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:buy?'None of these patches fit, but there is still something in your kit.':e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Level ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
- <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${buy?`<button ${n?'':'class="main"'} id="d4">Open my kit</button>`:''}${again}<button id="d3">Home</button></div>`,
+ show(`<h2>${n||buy?'No room left':e?'Game over':'Out of room'}</h2><p>${n?`None of these patches fit. Use a swap to keep going? You have ${n} left.`:buy?'None of these patches fit, but there is still something in your sewing kit.':e?`You scored ${S.g.score}. Your best is ${S.best}.`:`Level ${S.g.level} needed ${left} more button${left==1?'':'s'}. Give it another go!`}</p>
+ <div class="row">${n?'<button class="main" id="d2">Use a swap</button>':''}${buy?`<button ${n?'':'class="main"'} id="d4">Open my sewing kit</button>`:''}${again}<button id="d3">Home</button></div>`,
  {d1:()=>before(S.g.level),d3:home,...(n?{d2:()=>{$('dlg').close();swap()}}:{}),...(buy?{d4:kit}:{})});
 }
 function note(t,ms=1100){const n=$('note');n.innerHTML=t;n.classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('on'),ms)}
@@ -326,7 +329,7 @@ function before(level){
 function shop(level){
  level=typeof level=='number'?level:0;
  const n=kitSize(),acts={d1:()=>home(shown),...(level?{d2:()=>start(level)}:{})};for(const it of ITEMS)acts['buy-'+it.id]=()=>buyItem(it,level);
- show(`<h2>${level?'Pack for level '+level:'Sewing shop'}</h2><p>You have <b>${S.scraps} ${YARN} scrap${S.scraps==1?'':'s'}</b>, and <b>${n} of ${KITMAX}</b> items in your kit. ${level?'You can only use what you pack now.':'Items can be used from the next level or try you start.'}</p>
+ show(`<h2>${level?'Pack for level '+level:'Sewing shop'}</h2><p>You have <b>${S.scraps} ${YARN} scrap${S.scraps==1?'':'s'}</b>, and <b>${n} of ${KITMAX}</b> items in your sewing kit. ${level?`You can only use what you pack now. This level comes with ${freeSwaps(level)} free swap${freeSwaps(level)==1?'':'s'}.`:'Items can be used from the next level or try you start.'}</p>
  ${ITEMS.map(it=>itemRow({...it,about:it.about+(S.kit[it.id]?`<br><b>${S.kit[it.id]} in your kit</b>`:'')},`<button id="buy-${it.id}" aria-label="Buy ${it.name} for ${it.price} scraps" ${S.scraps<it.price||n>=KITMAX?'disabled':''}>${it.price} ${YARN}</button>`)).join('')}
  <p>Earn scraps on new levels by clearing two or more rows, columns or big squares in one move, or by clearing on back-to-back moves.</p><div class="${level?'row stick':'row'}">${level?`<button class="main" id="d2">Start level ${level}</button>`:''}<button id="d1">${level?'Home':'Close'}</button></div>`,acts);
 }
